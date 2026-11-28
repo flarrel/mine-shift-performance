@@ -1,6 +1,6 @@
 # Mine Shift Performance
 
-Review hauled tonnes against the shift plan, find the largest recorded delays, and print a handover report. The dashboard and report share the same SQL measures and let a shift supervisor trace totals back to dispatch records. The bundled data generator models a fictional mine.
+Mine Shift Performance helps shift supervisors compare hauled tonnes against plan, investigate recorded delays, and print a handover report. The dashboard and report use the same DuckDB measures, so totals can be traced back to dispatch records. The project runs locally in a browser using sample data from a fictional mine.
 
 ## Run locally
 
@@ -25,20 +25,12 @@ Open [the shift dashboard](http://127.0.0.1:8765). Select a fleet and shift, or 
 - SQL aggregates each event table to the fleet-and-shift grain before joining to targets. Attainment is hauled tonnes divided by target tonnes. A zero target produces an undefined percentage. Delay minutes are summed across events and may include overlaps. Delay duration alone cannot establish why hauled tonnes missed the plan.
 - The load transaction refreshes the reporting snapshot that serves the dashboard and handover report. Stop the local dashboard before running a batch if a reader has the database open.
 
-## Free alternatives used here
-
-| Function | Project component | Comparable tool |
-|---|---|---|
-| Analytical warehouse | DuckDB with SQL staging and dimensional reporting views | Snowflake Warehouse |
-| Prompted operational reporting | Printable HTML handover report filtered by fleet and shift | SAP BusinessObjects Web Intelligence |
-| Interactive visual analysis | Local browser dashboard with filters, charts, and source records | Power BI |
-
-These free options run locally. The project uses DuckDB and browser-based output.
-
 ## Verify
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-The initial load contains 72 fleet-shift plans, 825 trips, and 144 delay events. The demo opens on Fleet A's 2 August night shift. Its initial load has 1,000 hauled tonnes against a 1,200-tonne target. The correction replaces a 100-tonne trip with 125 tonnes and rejects a separate negative-tonnage row. The corrected shift shows **1,025 t**, **85.4%** attainment, and **105 min** of recorded delay, including **80 min** queued at the dump point. The handover report flags that queue for review. Replaying the correction adds zero rows and zero new rejections.
+The initial load contains 72 fleet-shift plans, 825 trips, and 144 delay events. With the sample data loaded, the dashboard opens on Fleet A's 2 August night shift. The initial load shows 1,000 hauled tonnes against a 1,200-tonne target. The correction changes one trip from 100 to 125 tonnes and rejects a separate negative-tonnage row.
+
+After the correction, the dashboard and handover report show **1,025 t**, **85.4%** attainment, and **105 min** of recorded delay, including **80 min** queued at the dump point. The handover report flags that queue for review. Replaying the correction adds zero rows and zero new rejections.
