@@ -147,6 +147,8 @@ def load(database: Path, source: Path):
                     INSERT INTO raw.rejects VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING
                 """, reject).fetchone()[0]
             validate_mart(connection)
+            connection.execute("DELETE FROM mart.shift_snapshot")
+            connection.execute("INSERT INTO mart.shift_snapshot SELECT * FROM mart.shift_performance")
             connection.commit()
         except Exception:
             connection.rollback()

@@ -82,3 +82,7 @@ FROM mart.fact_shift_plan AS plan
 JOIN mart.dim_shift AS shift USING (shift_start)
 LEFT JOIN trips USING (shift_start, fleet)
 LEFT JOIN delays USING (shift_start, fleet);
+
+-- Publish one compact snapshot for filtered reads as part of the load transaction.
+CREATE TABLE IF NOT EXISTS mart.shift_snapshot AS
+SELECT * FROM mart.shift_performance WHERE false;

@@ -44,7 +44,7 @@ def read_dashboard(database, query):
         history = connection.execute("""
             SELECT shift_start, shift_name, target_tonnes, hauled_tonnes,
                 variance_tonnes, attainment_pct, trip_count, delay_minutes
-            FROM mart.shift_performance WHERE fleet = ? ORDER BY shift_start
+            FROM mart.shift_snapshot WHERE fleet = ? ORDER BY shift_start
         """, [fleet]).fetchall()
         shifts = {row[0].isoformat(" "): row for row in history}
         default = DEMO_SHIFT if DEMO_SHIFT in shifts else history[-1][0].isoformat(" ")
@@ -249,7 +249,7 @@ def make_handler(database):
 
 def serve(database, port):
     with duckdb.connect(str(database), read_only=True) as connection:
-        connection.execute("SELECT 1 FROM mart.shift_performance LIMIT 1")
+        connection.execute("SELECT 1 FROM mart.shift_snapshot LIMIT 1")
     with HTTPServer(("127.0.0.1", port), make_handler(database)) as server:
         print(f"Mine Shift Performance is running at http://127.0.0.1:{server.server_port}", flush=True)
         try:
